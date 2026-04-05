@@ -1,0 +1,45 @@
+USE SecureVotingDB;
+
+-- 1. Vote Count per Candidate
+SELECT c.name AS candidate, COUNT(v.vote_id) AS total_votes
+FROM Candidates c
+LEFT JOIN Votes v ON c.candidate_id = v.candidate_id
+GROUP BY c.candidate_id
+ORDER BY total_votes DESC;
+
+-- 2. Fraud Detection (Duplicate Votes)
+SELECT voter_id, COUNT(*) AS vote_count
+FROM Votes
+GROUP BY voter_id
+HAVING COUNT(*) > 1;
+
+-- 3. Get Language Preference
+SELECT language 
+FROM LanguagePreferences 
+WHERE voter_id = 1;
+
+-- 4. OTP Generation Example
+INSERT INTO OTPVerification (voter_id, otp_code, expiry_time)
+VALUES (1, LPAD(FLOOR(RAND() * 1000000), 6, '0'), NOW() + INTERVAL 5 MINUTE);
+
+-- 5. Session Creation
+INSERT INTO Sessions (voter_id, session_token, ip_address, device_info)
+VALUES (1, SHA2(CONCAT(1, NOW()), 256), '192.168.1.1', 'Chrome Browser');
+
+-- 6. Declare Winner (Stored Procedure)
+
+DELIMITER //
+
+CREATE PROCEDURE DeclareWinner()
+BEGIN
+    SELECT candidate_id, COUNT(vote_id) AS total_votes
+    FROM Votes
+    GROUP BY candidate_id
+    ORDER BY total_votes DESC
+    LIMIT 1;
+END //
+
+DELIMITER ;
+
+-- Call Procedure
+CALL DeclareWinner();

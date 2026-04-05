@@ -1,0 +1,36 @@
+USE SecureVotingDB;
+
+-- Sample Candidates
+INSERT INTO Candidates (name, party) VALUES
+('Rahul Sharma', 'Party A'),
+('Priya Verma', 'Party B'),
+('Arjun Singh', 'Party C');
+
+-- Sample Voters
+INSERT INTO Voters (full_name, national_id, email, phone_number)
+VALUES 
+('Amit Kumar', 'ID12345', 'amit@gmail.com', '9876543210'),
+('Neha Reddy', 'ID67890', 'neha@gmail.com', '9123456780');
+
+-- Sample Chatbot Data
+INSERT INTO ChatbotResponses (question, answer) VALUES
+('How do I register?', 'Visit your nearest registration center with your ID.'),
+('Where do I vote?', 'Your polling station is assigned based on your registered address.'),
+('Can I vote remotely?', 'Yes, if eligible.');
+
+-- Sample Offline Votes
+INSERT INTO OfflineVotes (voter_id, candidate_id)
+VALUES (1, 1), (2, 2);
+
+-- Convert Offline Votes → Votes
+INSERT INTO Votes (voter_id, candidate_id, blockchain_hash, vote_method)
+SELECT voter_id, candidate_id, SHA2(CONCAT(voter_id, NOW(), RAND()), 256), 'in-person'
+FROM OfflineVotes;
+
+-- Sample Notification
+INSERT INTO VoterNotifications (voter_id, message)
+VALUES (1, 'Voting is open! Cast your vote.');
+
+-- Sample Activity Log
+INSERT INTO VoterActivityLog (voter_id, activity)
+VALUES (1, 'User logged in');

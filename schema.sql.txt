@@ -1,0 +1,110 @@
+CREATE DATABASE SecureVotingDB;
+USE SecureVotingDB;
+
+-- Voters Table
+CREATE TABLE Voters (
+    voter_id INT PRIMARY KEY AUTO_INCREMENT,
+    full_name VARCHAR(255) NOT NULL,
+    national_id VARCHAR(20) UNIQUE NOT NULL,
+    facial_data BLOB,
+    fingerprint_data BLOB,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone_number VARCHAR(15) UNIQUE,
+    preferred_language VARCHAR(50) DEFAULT 'English',
+    registered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Candidates Table
+CREATE TABLE Candidates (
+    candidate_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    party VARCHAR(255) NOT NULL
+);
+
+-- Votes Table
+CREATE TABLE Votes (
+    vote_id INT PRIMARY KEY AUTO_INCREMENT,
+    voter_id INT UNIQUE,
+    candidate_id INT,
+    blockchain_hash VARCHAR(255) UNIQUE NOT NULL,
+    vote_method ENUM('remote', 'in-person') NOT NULL,
+    ip_address VARCHAR(50),
+    vote_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (voter_id) REFERENCES Voters(voter_id),
+    FOREIGN KEY (candidate_id) REFERENCES Candidates(candidate_id)
+);
+
+-- Chatbot Responses
+CREATE TABLE ChatbotResponses (
+    question_id INT PRIMARY KEY AUTO_INCREMENT,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL
+);
+
+-- Offline Votes
+CREATE TABLE OfflineVotes (
+    offline_vote_id INT PRIMARY KEY AUTO_INCREMENT,
+    voter_id INT,
+    candidate_id INT,
+    vote_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (voter_id) REFERENCES Voters(voter_id),
+    FOREIGN KEY (candidate_id) REFERENCES Candidates(candidate_id)
+);
+
+-- OTP Verification
+CREATE TABLE OTPVerification (
+    voter_id INT PRIMARY KEY,
+    otp_code VARCHAR(6) NOT NULL,
+    expiry_time TIMESTAMP NOT NULL,
+    FOREIGN KEY (voter_id) REFERENCES Voters(voter_id)
+);
+
+-- Blockchain Ledger
+CREATE TABLE BlockchainLedger (
+    transaction_id INT PRIMARY KEY AUTO_INCREMENT,
+    transaction_hash VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Language Preferences
+CREATE TABLE LanguagePreferences (
+    voter_id INT PRIMARY KEY,
+    language VARCHAR(50) NOT NULL,
+    FOREIGN KEY (voter_id) REFERENCES Voters(voter_id)
+);
+
+-- User Roles
+CREATE TABLE UserRoles (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    role ENUM('admin', 'voter', 'auditor') NOT NULL,
+    password_hash VARCHAR(255) NOT NULL
+);
+
+-- Sessions
+CREATE TABLE Sessions (
+    session_id INT PRIMARY KEY AUTO_INCREMENT,
+    voter_id INT,
+    session_token VARCHAR(255) UNIQUE NOT NULL,
+    login_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ip_address VARCHAR(50),
+    device_info TEXT,
+    FOREIGN KEY (voter_id) REFERENCES Voters(voter_id)
+);
+
+-- Notifications
+CREATE TABLE VoterNotifications (
+    notification_id INT PRIMARY KEY AUTO_INCREMENT,
+    voter_id INT,
+    message TEXT NOT NULL,
+    status ENUM('sent', 'pending') DEFAULT 'pending',
+    FOREIGN KEY (voter_id) REFERENCES Voters(voter_id)
+);
+
+-- Activity Logs
+CREATE TABLE VoterActivityLog (
+    log_id INT PRIMARY KEY AUTO_INCREMENT,
+    voter_id INT,
+    activity TEXT NOT NULL,
+    activity_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (voter_id) REFERENCES Voters(voter_id)
+);
